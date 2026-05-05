@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chroma Workshop</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Theme Generator</p>
+          <h1>Chroma Workshop</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="appThemeBtn" type="button" title="Toggle dark mode" aria-label="Toggle dark mode">
+            <i data-lucide="moon"></i>
+            <span>Dark</span>
+          </button>
+          <button class="icon-button" id="copyCssBtn" type="button" title="Copy CSS variables" aria-label="Copy CSS variables">
+            <i data-lucide="copy"></i>
+            <span>CSS</span>
+          </button>
+          <button class="icon-button primary" id="saveThemeBtn" type="button" title="Save theme" aria-label="Save theme">
+            <i data-lucide="bookmark-plus"></i>
+            <span>Save</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="controls-panel" aria-label="Theme controls">
+          <section class="control-group">
+            <div class="section-heading">
+              <h2>Source</h2>
+              <button class="icon-only" id="randomSeedBtn" type="button" title="Random seed" aria-label="Random seed">
+                <i data-lucide="dice-5"></i>
+              </button>
+            </div>
+
+            <label class="color-field" for="seedColor">
+              <span>Seed color</span>
+              <input id="seedColor" type="color" value="#2f6fed" />
+            </label>
+
+            <label class="text-field" for="themeName">
+              <span>Theme name</span>
+              <input id="themeName" type="text" value="Indigo Signal" maxlength="32" />
+            </label>
+
+            <div class="segmented" role="radiogroup" aria-label="Harmony mode">
+              <button class="segment active" type="button" data-mode="balanced">Balanced</button>
+              <button class="segment" type="button" data-mode="analogous">Analogous</button>
+              <button class="segment" type="button" data-mode="contrast">Contrast</button>
+              <button class="segment" type="button" data-mode="triad">Triad</button>
+            </div>
+          </section>
+
+          <section class="control-group">
+            <div class="section-heading">
+              <h2>Tuning</h2>
+              <button class="icon-only" id="resetBtn" type="button" title="Reset tuning" aria-label="Reset tuning">
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </div>
+
+            <label class="range-field" for="energyRange">
+              <span>Energy</span>
+              <output id="energyValue">56</output>
+              <input id="energyRange" type="range" min="0" max="100" value="56" />
+            </label>
+
+            <label class="range-field" for="depthRange">
+              <span>Depth</span>
+              <output id="depthValue">48</output>
+              <input id="depthRange" type="range" min="0" max="100" value="48" />
+            </label>
+
+            <label class="range-field" for="warmthRange">
+              <span>Warmth</span>
+              <output id="warmthValue">0</output>
+              <input id="warmthRange" type="range" min="-50" max="50" value="0" />
+            </label>
+          </section>
+
+          <section class="control-group">
+            <div class="section-heading">
+              <h2>Export</h2>
+              <button class="icon-only" id="copyJsonBtn" type="button" title="Copy JSON" aria-label="Copy JSON">
+                <i data-lucide="braces"></i>
+              </button>
+            </div>
+            <pre class="code-output" id="exportCode" tabindex="0"></pre>
+          </section>
+        </aside>
+
+        <section class="stage" aria-label="Generated palette and preview">
+          <div class="palette-toolbar">
+            <div>
+              <p class="eyebrow">Active Palette</p>
+              <h2 id="activeThemeName">Indigo Signal</h2>
+            </div>
+            <div class="toolbar-actions">
+              <button class="icon-button" id="shuffleUnlockedBtn" type="button" title="Shuffle unlocked colors" aria-label="Shuffle unlocked colors">
+                <i data-lucide="shuffle"></i>
+                <span>Shuffle</span>
+              </button>
+              <button class="icon-button" id="downloadBtn" type="button" title="Download theme JSON" aria-label="Download theme JSON">
+                <i data-lucide="download"></i>
+                <span>JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="palette-grid" id="paletteGrid"></div>
+
+          <div class="preview-grid">
+            <section class="preview-panel product-preview" aria-label="Product preview">
+              <div class="preview-nav">
+                <span class="preview-logo"></span>
+                <span></span>
+                <span></span>
+                <button type="button">New</button>
+              </div>
+              <div class="preview-content">
+                <div class="metric-block">
+                  <span>AA Pairs</span>
+                  <strong id="metricValue">0/6</strong>
+                  <small id="metricNote">contrast checks</small>
+                </div>
+                <div class="preview-chart" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <div class="task-list">
+                  <p><span></span> Check text pairs</p>
+                  <p><span></span> Copy CSS variables</p>
+                  <p><span></span> Save palette variant</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="preview-panel editorial-preview" aria-label="Editorial preview">
+              <p class="eyebrow">Preview</p>
+              <h3>Design tokens with a visible point of view.</h3>
+              <p>
+                Balanced surfaces, usable accents, and contrast checks update as the palette changes.
+              </p>
+              <div class="editorial-actions">
+                <button type="button">Primary</button>
+                <button type="button">Secondary</button>
+              </div>
+            </section>
+          </div>
+
+          <section class="contrast-panel" aria-label="Contrast report">
+            <div class="section-heading">
+              <h2>Contrast</h2>
+              <span id="contrastSummary">Checking pairs</span>
+            </div>
+            <div class="contrast-grid" id="contrastGrid"></div>
+          </section>
+
+          <section class="saved-panel" aria-label="Saved themes">
+            <div class="section-heading">
+              <h2>Saved</h2>
+              <button class="icon-only" id="clearSavedBtn" type="button" title="Clear saved themes" aria-label="Clear saved themes">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            <div class="saved-list" id="savedList"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
